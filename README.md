@@ -1,2 +1,2 @@
 # mcserver-manager
-Minecraft server manager written in fish
+Minecraft server manager for PumpkinMC written in fish
