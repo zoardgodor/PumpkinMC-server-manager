@@ -58,6 +58,27 @@ function pumpkind
         echo "PumpkinMC has been downloaded"
 end
 
+function tmux1
+    if not type -q tmux
+        read -P "tmux is not installed. Do you want to install it now? (y/n): " tmux
+        if test "$tmux" = "y"
+            if type -q apt
+                sudo apt update && sudo apt install tmux -y
+            else if type -q dnf
+                sudo dnf install tmux -y
+            else if type -q pacman
+                sudo pacman -S tmux
+            else
+                echo "Error during installation. Please install tmux manually."
+                exit
+            end
+        else
+            echo "Please install tmux manually"
+            exit
+        end
+    end
+end
+
 switch $argv[1]
     case "--help" "-h"
         echo "Usage: fish pmcm.fish [options]"
@@ -69,20 +90,23 @@ switch $argv[1]
         echo "  --restart, -r  Restart PumpkinMC"
         echo "  --send-command, -sc Send a command to the server"
         echo "  --status, -st Show the status of PumpkinMC"
+        echo "  --open-console, -oc Open the console of PumpkinMC"
         exit
     case "--install-pumpkin" "-ip"
         pumpkind
         exit
     case "--start" "-s"
+        tmux1
         set ofile (path dirname (status filename))/pumpkin
         if not test -f "$ofile"
             echo "PumpkinMC is not installed. Please use -ip option to install it"
             exit
         end
-        "$ofile" >/dev/null 2>&1 &
+        tmux new-session -d -s pumpkin "$ofile" >/dev/null 2>&1
         echo "PumpkinMC has been started"
         exit
     case "--stop" "-st"
+        tmux1
         if not pkill -f pumpkin
             echo "PumpkinMC is not running."
             exit
@@ -90,6 +114,7 @@ switch $argv[1]
         echo "PumpkinMC has been stopped"
         exit
     case "--restart" "-r"
+    tmux1
         set ofile (path dirname (status filename))/pumpkin
         if not test -f "$ofile"
             echo "PumpkinMC is not installed. Please use -ip option to install it"
@@ -99,11 +124,38 @@ switch $argv[1]
             echo "PumpkinMC is not running."
             exit
         end
-        "$ofile" >/dev/null 2>&1 &
+        tmux new-session -d -s pumpkin "$ofile" >/dev/null 2>&1
         echo "PumpkinMC has been restarted"
         exit
+    case "--send-command" "-sc"
+        if test -z "$argv[2]"
+            echo "Please provide a command to send to the server."
+            exit
+        end
+        tmux1
+        if pgrep -f pumpkin >/dev/null
+        tmux send-keys -t pumpkin "$argv[2]" C-m
+        echo "Command sent to PumpkinMC: $argv[2]"
+        exit
+        else
+            echo "PumpkinMC is not running."
+        end
+    case "--status" "-st"
+        if pgrep -f pumpkin >/dev/null
+            echo "PumpkinMC is running."
+        else
+            echo "PumpkinMC is not running."
+        end
+    case "--open-console" "-oc"
+        tmux1
+        if pgrep -f pumpkin >/dev/null
+            tmux attach-session -t pumpkin
+        else
+            echo "PumpkinMC is not running."
+        end
+    case "*"
+        echo "Unknown option: $argv[1]"
+        echo ""
+        echo "Please use --help or -h to see the available options."
 end
 
-# Jegyzetek magamnak:
-# megcsinálni hgogy  a szerver ne a jelenlkegi módon álljon le, hanem stop parancsot kuldjon a console-nak.
-# többi case megcsinálása
