@@ -93,11 +93,12 @@ switch $argv[1]
         echo "  --open-console, -oc Open the console of PumpkinMC"
         echo "  --kill, -k     Kill the PumpkinMC server. Use only if the server is not responding"
         echo "  --settings, -set Open server settings file in nano"
-        echo "  --restet, -res Reset the selected part of the server."
+        echo "  --reset, -res Reset the selected part of the server."
         echo "  --update, -u Update PumpkinMC to the latest version"
         echo "  --pumpkin-version, -pv Show PumpkinMC and Minecraft versions"
         echo "  --clear-logs, -cl Delete the logs folder"
         echo "  --delete, -d    Delete the server files and settings"
+        echo "  --pinggy, -pg   Start a pinggy tunnel for the server with ssh. With this, others can connect to your server without port forwarding."
         exit
     case "--install-pumpkin" "-ip"
         pumpkind
@@ -318,9 +319,44 @@ switch $argv[1]
         end
         rm -rf (path dirname (status filename))/pumpkin.toml (path dirname (status filename))/world (path dirname (status filename))/data (path dirname (status filename))/logs (path dirname (status filename))/plugins (path dirname (status filename))/nethernet-key.der (path dirname (status filename))/pumpkin
         echo "All server files and settings have been deleted."
+    case "--pinggy" "-pg"
+        if not type -q ssh
+            read -P "ssh is not installed. Do you want to install it now? (y/n): " ssh
+            if test "$ssh" = "y"
+                if type -q apt
+                    sudo apt update && sudo apt install openssh-client -y
+                else if type -q dnf
+                    sudo dnf install openssh-clients -y
+                else if type -q pacman
+                    sudo pacman -S openssh
+                else
+                    echo "Failed to install ssh. Please install it manually."
+                exit
+                end
+            else
+                echo "Please install ssh manually."
+                exit
+            end
+        end
+        clear
+        echo "Do not close this terminal window. Otherwise, the tunnel will be stopped."
+        echo ""
+        echo "The tunnel are going to turn off after 60 minutes. You can restart it, but you will get a new address."
+        echo ""
+        echo "This will start a tcp tunnel on port 25565, but bedrock players will not be able to connect."
+        
+        sleep 2
+
+        echo ""
+        echo "First, you will need to enter yes, if it asks you to confirm the authenticity of the host."
+        echo ""
+echo "Share the adress that appears after 'tcp://'"
+        sleep 1
+
+        read -P "Press Enter to continue..."
+        ssh -p 443 -R0:127.0.0.1:25565 tcp@free.pinggy.io
     case "*"
         echo "Unknown option: $argv[1]"
         echo ""
         echo "Please use --help or -h to see the available options."
 end
-
