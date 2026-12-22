@@ -88,7 +88,7 @@ switch $argv[1]
         echo "  --start, -s    Start PumpkinMC"
         echo "  --stop, -st    Stop PumpkinMC"
         echo "  --restart, -r  Restart PumpkinMC"
-        echo "  --send-command, -sc Send a command to the server"
+        echo "  --send-command, -sc   Send a command to the server. Usage: fish pmcm.fish -sc "[COMMAND]""
         echo "  --status, -sta Show the status of PumpkinMC"
         echo "  --open-console, -oc Open the console of PumpkinMC"
         echo "  --kill, -k     Kill the PumpkinMC server. Use only if the server is not responding"
@@ -97,7 +97,7 @@ switch $argv[1]
         echo "  --update, -u Update PumpkinMC to the latest version"
         echo "  --pumpkin-version, -pv Show PumpkinMC and Minecraft versions"
         echo "  --clear-logs, -cl Delete the logs folder"
-        echo "  --delete, -d    Delete the server files and settings"
+        echo "  --delete, -d    Delete every the server files and settings. Everything will be deleted."
         echo "  --pinggy, -pg   Start a pinggy tunnel for the server with ssh. With this, others can connect to your server without port forwarding."
         exit
     case "--install-pumpkin" "-ip"
