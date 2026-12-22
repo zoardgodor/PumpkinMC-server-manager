@@ -110,3 +110,5 @@ This will start a tcp tunnel on port 25565, but bedrock players will not be able
 ## About
 
 This script is created by Zoárd Gódor
+
+PumpkinMC website: https://pumpkinmc.org/
